@@ -39,8 +39,8 @@ export default function GameScreen({ config, onGameOver }: GameScreenProps) {
   }, [timeRemaining, gameActive]);
 
   const initializeGame = () => {
-    const newGrid = wordGenerator.generateGrid(config.gridSize);
     const newTargetWord = wordGenerator.selectRandomWord(config.targetWordLength);
+    const newGrid = wordGenerator.generateGridWithWord(config.gridSize, newTargetWord);
     setGridData(newGrid);
     setTargetWord(newTargetWord);
     setCurrentPath([]);
@@ -89,6 +89,8 @@ export default function GameScreen({ config, onGameOver }: GameScreenProps) {
     // 次の単語へ
     setTimeout(() => {
       const newTargetWord = wordGenerator.selectRandomWord(config.targetWordLength);
+      const newGrid = wordGenerator.generateGridWithWord(config.gridSize, newTargetWord);
+      setGridData(newGrid);
       setTargetWord(newTargetWord);
     }, 500);
   };

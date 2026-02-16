@@ -32,6 +32,26 @@ export default class WordGenerator {
     return grid;
   }
 
+  generateGridWithWord(size: number, word: string): string[][] {
+    const alphabet = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+    const grid: string[][] = [];
+
+    // グリッドをランダムで初期化
+    for (let i = 0; i < size; i++) {
+      const row: string[] = [];
+      for (let j = 0; j < size; j++) {
+        const randomChar = alphabet[Math.floor(Math.random() * alphabet.length)];
+        row.push(randomChar);
+      }
+      grid.push(row);
+    }
+
+    // 単語をグリッドに配置
+    this.placeWordInGrid(grid, word);
+
+    return grid;
+  }
+
   selectRandomWord(length: number): string {
     const wordsByLength = this.wordBank.filter(w => w.length === length);
     if (wordsByLength.length === 0) {
@@ -40,32 +60,50 @@ export default class WordGenerator {
     return wordsByLength[Math.floor(Math.random() * wordsByLength.length)];
   }
 
-  placeWordInGrid(grid: string[][], word: string): Array<[number, number]> {
+  private placeWordInGrid(grid: string[][], word: string): void {
     const size = grid.length;
-    const path: Array<[number, number]> = [];
-    let row = Math.floor(Math.random() * size);
-    let col = Math.floor(Math.random() * size);
+    let placed = false;
+    let attempts = 0;
+    const maxAttempts = 50;
 
-    for (const char of word) {
-      if (row >= size || col >= size || row < 0 || col < 0) {
-        break;
+    while (!placed && attempts < maxAttempts) {
+      let row = Math.floor(Math.random() * size);
+      let col = Math.floor(Math.random() * size);
+      let canPlace = true;
+      const tempPositions: Array<[number, number]> = [];
+
+      // 単語を配置できるかチェック
+      for (let i = 0; i < word.length; i++) {
+        if (row < 0 || row >= size || col < 0 || col >= size) {
+          canPlace = false;
+          break;
+        }
+
+        tempPositions.push([row, col]);
+
+        // 次の位置を決める（隣接方向）
+        if (i < word.length - 1) {
+          const directions = [
+            [-1, -1], [-1, 0], [-1, 1],
+            [0, -1], [0, 1],
+            [1, -1], [1, 0], [1, 1],
+          ];
+          const randomDir = directions[Math.floor(Math.random() * directions.length)];
+          row += randomDir[0];
+          col += randomDir[1];
+        }
       }
 
-      grid[row][col] = char;
-      path.push([row, col]);
+      // 配置できたら単語をグリッドに配置
+      if (canPlace && tempPositions.length === word.length) {
+        for (let i = 0; i < word.length; i++) {
+          const [r, c] = tempPositions[i];
+          grid[r][c] = word[i];
+        }
+        placed = true;
+      }
 
-      // ランダムな隣接方向に移動
-      const directions = [
-        [-1, -1], [-1, 0], [-1, 1],
-        [0, -1], [0, 1],
-        [1, -1], [1, 0], [1, 1],
-      ];
-
-      const randomDir = directions[Math.floor(Math.random() * directions.length)];
-      row += randomDir[0];
-      col += randomDir[1];
+      attempts++;
     }
-
-    return path;
   }
 }
